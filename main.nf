@@ -2,8 +2,8 @@
 
 include { validateParameters; paramsSummaryLog; samplesheetToList } from 'plugin/nf-schema'
 
-include { READ_QC }               from './subworkflows/local/read_qc'
 include { PREPARE_VASTDB }        from './subworkflows/local/prepare_vastdb'
+include { READ_QC }               from './subworkflows/local/read_qc'
 include { ALIGN_READS }           from './subworkflows/local/align_reads'
 include { MERGE_SAMPLES }         from './subworkflows/local/merge_samples'
 include { QUANTIFY_SPLICING }     from './subworkflows/local/quantify_splicing'
@@ -11,7 +11,35 @@ include { DIFFERENTIAL_SPLICING } from './subworkflows/local/differential_splici
 include { MULTIQC }               from './modules/nf-core/multiqc/main'
 
 
+// Params consumed only by config (tool *_args, quantify_expression) are declared in
+// nextflow.config, because conf/modules.config closures cannot see script params.
+// 'outdir' and 'publish_dir_mode' are in both: config options depend on them.
+params {
+    // Input / output
+    input: Path = 'samplesheet.csv'
+    outdir: String = 'results'
+    publish_dir_mode: String = 'copy'
+
+    // Reference (VASTDB)
+    genome: String = 'hg38'         // vast-tools species/assembly key (-sp)
+    vastdb: Path? = null            // optional local VASTDB directory (takes priority over vastdb_url)
+    vastdb_url: String? = 'https://vastdb.crg.eu/libs/vastdb.hs2.23.06.20.tar.gz'
+
+    // Read QC
+    skip_qc: Boolean = false        // skip FastQC entirely
+    skip_trimming: Boolean = false  // skip Trim Galore! (align raw reads)
+
+    // Sample merging
+    merge_samples: Boolean = true   // pool samples by samplesheet 'merge_group' with vast-tools merge
+
+    // Comparisons: CSV with contrast,control,comparison_name (condition labels from
+    // the samplesheet). Drives vast-tools compare and diff; skipped when null.
+    contrasts: Path? = 'contrasts.csv'
+}
+
+
 workflow {
+    main:
     // ----------------------------
     // Parameter setup
     // ----------------------------
@@ -39,7 +67,7 @@ workflow {
     /*
     Read QC: FastQC on the raw reads and Trim Galore! adapter/quality trimming.
     Emits the (optionally trimmed) reads that all downstream splicing steps consume,
-    and pushes FastQC/Trim Galore! reports to the 'multiqc_files' topic.
+    plus the FastQC/Trim Galore! reports for MultiQC.
     */
     READ_QC(ch_samples, params.skip_qc, params.skip_trimming)
 
@@ -69,12 +97,13 @@ workflow {
     compare/<comparison_name>/ and diff/<comparison_name>/. When merging is on,
     the merged groups (not the individual subsamples) are compared.
     */
+    ch_compare = channel.empty()
     if (params.contrasts) {
         ch_contrasts = channel
             .fromList(samplesheetToList(params.contrasts, "${projectDir}/assets/schema_contrasts.json"))
             .map { contrast, control, comparison_name ->
                 if (contrast == control) {
-                    error "Contrast '${comparison_name}': contrast and control are both '${contrast}'."
+                    error("Contrast '${comparison_name}': contrast and control are both '${contrast}'.")
                 }
                 [id: comparison_name, contrast: contrast, control: control]
             }
@@ -86,21 +115,25 @@ workflow {
             PREPARE_VASTDB.out.vastdb,
             params.genome,
         )
+        ch_compare = DIFFERENTIAL_SPLICING.out.results
     }
     else {
         log.info("No --contrasts file given: skipping vast-tools compare and diff.")
     }
 
     /*
-    Aggregate all QC reports collected on the 'multiqc_files' topic into one report.
+    Aggregate all FastQC / Trim Galore! reports into one MultiQC report.
+    nf-core MULTIQC input: [ meta, files, config, logo, replace_names, sample_names ]
     */
-    ch_multiqc_files = channel.topic('multiqc_files').collect()
-    MULTIQC(ch_multiqc_files)
+    ch_multiqc_input = READ_QC.out.multiqc_files
+        .collect()
+        .map { files -> tuple([id: 'multiqc'], files, [], [], [], []) }
+    MULTIQC(ch_multiqc_input)
 
     // ----------------------------
     // Software versions
     // ----------------------------
-    channel.topic('versions')
+    ch_versions = channel.topic('versions')
         .map { process, tool, version ->
             [process[process.lastIndexOf(':') + 1..-1], "  ${tool}: ${version}"]
         }
@@ -108,10 +141,49 @@ workflow {
         .map { process, tool_versions ->
             "${process}:\n${tool_versions.unique().sort().join('\n')}"
         }
-        .collectFile(
-            name: 'software_versions.yml',
-            storeDir: "${params.outdir}/pipeline_info",
-            sort: true,
-            newLine: true,
-        )
+        .collectFile(name: 'software_versions.yml', sort: true, newLine: true)
+
+    publish:
+    fastqc          = READ_QC.out.fastqc
+    trimgalore      = READ_QC.out.trim_log
+    vast_align      = ALIGN_READS.out.to_combine
+    vast_merge      = MERGE_SAMPLES.out.merged
+    inclusion_table = QUANTIFY_SPLICING.out.inclusion_table
+    expression      = QUANTIFY_SPLICING.out.expression
+    compare         = ch_compare
+    multiqc         = MULTIQC.out.report.mix(MULTIQC.out.data)
+    versions        = ch_versions
+}
+
+
+// Published layout under outputDir (= --outdir). Files keep their path relative
+// to the task directory, e.g. align/<sample>/to_combine/*, compare/<comparison>/*.
+output {
+    fastqc {
+        path 'fastqc'
+    }
+    trimgalore {
+        path 'trimgalore'
+    }
+    vast_align {
+        path 'align'
+    }
+    vast_merge {
+        path 'merge'
+    }
+    inclusion_table {
+        path 'combine'
+    }
+    expression {
+        path 'combine'
+    }
+    compare {
+        path 'compare'
+    }
+    multiqc {
+        path 'multiqc'
+    }
+    versions {
+        path 'pipeline_info'
+    }
 }
