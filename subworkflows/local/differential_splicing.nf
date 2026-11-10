@@ -39,5 +39,6 @@ workflow DIFFERENTIAL_SPLICING {
 
     emit:
     compare = VASTTOOLS_COMPARE.out.diffas
+    results = VASTTOOLS_COMPARE.out.results
     //diff    = VASTTOOLS_DIFF.out.diff
 }

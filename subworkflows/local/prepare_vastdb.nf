@@ -13,12 +13,12 @@ workflow PREPARE_VASTDB {
     }
     else if (db_url) {
         // Emit the VASTDB directory itself (what --dbDir expects), same as the --vastdb branch.
-        ch_vastdb = VASTTOOLS_GETDB(genome, db_url).vastdb
-            .map { _assembly, db -> db instanceof List ? (db.find { d -> d.name == 'VASTDB' } ?: db[0]) : db }
-            .first()
+        // All GETDB inputs are values, so its output is already a value channel.
+        VASTTOOLS_GETDB(genome, db_url)
+        ch_vastdb = VASTTOOLS_GETDB.out.vastdb.map { _assembly, db -> db }
     }
     else {
-        error "No VASTDB available: provide --vastdb <dir> or --vastdb_url <tarball URL> for assembly '${genome}'."
+        error("No VASTDB available: provide --vastdb <dir> or --vastdb_url <tarball URL> for assembly '${genome}'.")
     }
 
     emit:

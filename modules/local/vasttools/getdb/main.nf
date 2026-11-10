@@ -2,7 +2,7 @@ process VASTTOOLS_GETDB {
     tag "${genome}"
     label 'process_single'
     container 'docker.io/vastgroup/vast-tools:v2.5.1'
-    // storeDir is set in conf/modules.config (persistent cache: download skipped if present)
+    // Downloads on every fresh run; pass --vastdb <dir> to reuse a local copy.
 
     input:
     val genome

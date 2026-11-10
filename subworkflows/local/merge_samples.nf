@@ -37,12 +37,15 @@ workflow MERGE_SAMPLES {
 
         VASTTOOLS_MERGE(ch_groups.to_merge, ch_vastdb, genome)
 
-        ch_out = VASTTOOLS_MERGE.out.to_combine.mix(ch_groups.passthrough)
+        ch_merged = VASTTOOLS_MERGE.out.to_combine
+        ch_out = ch_merged.mix(ch_groups.passthrough)
     }
     else {
+        ch_merged = channel.empty()
         ch_out = ch_to_combine
     }
 
     emit:
-    to_combine = ch_out
+    to_combine = ch_out     // [ meta, to_combine_files, cRPKM_files ] per (merged) sample
+    merged     = ch_merged  // vast-tools merge outputs only (for publishing)
 }

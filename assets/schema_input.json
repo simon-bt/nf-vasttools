@@ -9,7 +9,9 @@
       "sample": {
         "type": "string",
         "pattern": "^[^\\s.]+$",
-        "meta": ["id"],
+        "meta": [
+          "id"
+        ],
         "errorMessage": "Sample name must be provided and cannot contain spaces or dots (vast-tools uses the text before the first '.' as the sample name)."
       },
       "fastq_1": {
@@ -29,16 +31,27 @@
       "condition": {
         "type": "string",
         "pattern": "^\\S+$",
-        "meta": ["condition"],
+        "meta": [
+          "condition"
+        ],
         "errorMessage": "Condition label must be provided (used for differential splicing grouping)."
       },
       "merge_group": {
         "type": "string",
         "pattern": "^[^\\s.]+$",
-        "meta": ["merge_group"],
+        "meta": [
+          "merge_group"
+        ],
         "errorMessage": "merge_group, if present, cannot contain spaces or dots. Samples sharing a merge_group are pooled with 'vast-tools merge' when --merge_samples is set."
       }
     },
-    "required": ["sample", "fastq_1", "condition"]
-  }
+    "required": [
+      "sample",
+      "fastq_1",
+      "condition"
+    ]
+  },
+  "uniqueEntries": [
+    "sample"
+  ]
 }

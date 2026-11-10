@@ -18,7 +18,7 @@ process VASTTOOLS_DIFF {
     mkdir -p ${meta.id}
 
     vast-tools diff \\
-        --file ${meta.id}/${inclusion_table} \\
+        --file ${inclusion_table} \\
         -a ${samples_a} \\
         -b ${samples_b} \\
         -o ${meta.id} \\
