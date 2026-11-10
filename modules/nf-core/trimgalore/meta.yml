@@ -1,0 +1,133 @@
+---
+name: "nf-core/trimgalore"
+description: "A wrapper around Cutadapt and FastQC to consistently apply adapter and\
+  \ quality trimming to FastQ files,\nwith extra functionality for RRBS data\n"
+keywords:
+- "trimming"
+- "adapters"
+- "sequencing"
+- "fastq"
+tools:
+- trimgalore:
+    description: "A wrapper tool around Cutadapt and FastQC to consistently apply\
+      \ quality\nand adapter trimming to FastQ files, with some extra functionality\
+      \ for\nMspI-digested RRBS-type (Reduced Representation Bisufite-Seq) libraries.\n"
+    homepage: "https://www.bioinformatics.babraham.ac.uk/projects/trim_galore/"
+    documentation: "https://github.com/FelixKrueger/TrimGalore/blob/master/Docs/Trim_Galore_User_Guide.md"
+    licence:
+    - "GPL-3.0-or-later"
+    identifier: "biotools:trim_galore"
+input:
+- - meta:
+      type: "map"
+      description: "Groovy Map containing sample information\ne.g. [ id:'test', single_end:false\
+        \ ]\n"
+  - reads:
+      type: "file"
+      description: "List of input FastQ files of size 1 and 2 for single-end and paired-end\
+        \ data,\nrespectively.\n"
+      ontologies:
+      - edam: "http://edamontology.org/format_1930"
+output:
+  reads:
+  - - meta:
+        type: "map"
+        description: "Groovy Map containing sample information\ne.g. [ id:'test',\
+          \ single_end:false ]\n"
+    - '*{3prime,5prime,trimmed,val}{,_1,_2}.fq.gz':
+        type: "file"
+        description: "The trimmed/modified fastq reads"
+        pattern: "*{3prime,5prime,trimmed,val}{,_1,_2}.fq.gz"
+        ontologies:
+        - edam: "http://edamontology.org/format_1930"
+        - edam: "http://edamontology.org/format_3989"
+  log:
+  - - meta:
+        type: "map"
+        description: "Groovy Map containing sample information\ne.g. [ id:'test',\
+          \ single_end:false ]\n"
+    - '*report.txt':
+        type: "file"
+        description: "trimgalore log file"
+        pattern: "*report.txt"
+        ontologies:
+        - edam: "http://edamontology.org/format_2330"
+  json:
+  - - meta:
+        type: "map"
+        description: "Groovy Map containing sample information\ne.g. [ id:'test',\
+          \ single_end:false ]\n"
+    - '*report.json':
+        type: "file"
+        description: "trimgalore JSON report, consumed by MultiQC's trim_galore module"
+        pattern: "*report.json"
+        ontologies:
+        - edam: "http://edamontology.org/format_3464"
+  unpaired:
+  - - meta:
+        type: "map"
+        description: "Groovy Map containing sample information\ne.g. [ id:'test',\
+          \ single_end:false ]\n"
+    - '*unpaired{,_1,_2}.fq.gz':
+        type: "file"
+        description: "unpaired reads when --retain_unpaired flag is used"
+        pattern: "*unpaired*.fq.gz"
+        ontologies:
+        - edam: "http://edamontology.org/format_1930"
+        - edam: "http://edamontology.org/format_3989"
+  html:
+  - - meta:
+        type: "map"
+        description: "Groovy Map containing sample information\ne.g. [ id:'test',\
+          \ single_end:false ]\n"
+    - '*.html':
+        type: "file"
+        description: "FastQC HTML report after trimming when the --fastqc flag is\
+          \ used"
+        pattern: "*_fastqc.html"
+        ontologies:
+        - edam: "http://edamontology.org/format_2331"
+  zip:
+  - - meta:
+        type: "map"
+        description: "Groovy Map containing sample information\ne.g. [ id:'test',\
+          \ single_end:false ]\n"
+    - '*.zip':
+        type: "file"
+        description: "FastQC report output zip after trimming when the --fastqc flag\
+          \ is used"
+        pattern: "*_fastqc.zip"
+        ontologies:
+        - edam: "http://edamontology.org/format_3987"
+  versions_trimgalore:
+  - - ${task.process}:
+        type: "string"
+        description: "The name of the process"
+    - trimgalore:
+        type: "string"
+        description: "The name of the tool"
+    - trim_galore --version | grep -Eo "[0-9]+(\.[0-9]+)+":
+        type: "eval"
+        description: "The expression to obtain the version of the tool"
+topics:
+  versions:
+  - - ${task.process}:
+        type: "string"
+        description: "The name of the process"
+    - trimgalore:
+        type: "string"
+        description: "The name of the tool"
+    - trim_galore --version | grep -Eo "[0-9]+(\.[0-9]+)+":
+        type: "eval"
+        description: "The expression to obtain the version of the tool"
+authors:
+- "@drpatelh"
+- "@ewels"
+- "@FelixKrueger"
+maintainers:
+- "@drpatelh"
+- "@ewels"
+- "@FelixKrueger"
+- "@vagkaratzas"
+version: "0.0.0-cbe820e"
+license: "MIT License"

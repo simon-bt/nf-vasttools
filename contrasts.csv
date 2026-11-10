@@ -1,0 +1,4 @@
+contrast,control,comparison_name
+conditionA,control,conditionA_vs_control
+conditionB,control,conditionB_vs_control
+conditionB,conditionA,conditionA_vs_conditionB

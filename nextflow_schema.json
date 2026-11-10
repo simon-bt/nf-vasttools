@@ -1,0 +1,122 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/vasttools-nf/master/nextflow_schema.json",
+    "title": "vasttools-nf pipeline parameters",
+    "description": "Quantify alternative splicing across an arbitrary number of RNA-seq samples with vast-tools.",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "required": ["input", "outdir"],
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_input.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "Samplesheet CSV with columns: sample, fastq_1, fastq_2 (optional), condition, merge_group (optional)."
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "default": "results",
+                    "description": "Output directory where results are published."
+                },
+                "publish_dir_mode": {
+                    "type": "string",
+                    "default": "copy",
+                    "enum": ["symlink", "rellink", "link", "copy", "copyNoFollow", "move"],
+                    "description": "How output files are published to the output directory."
+                }
+            }
+        },
+        "reference_options": {
+            "title": "Reference data (VASTDB)",
+            "type": "object",
+            "properties": {
+                "genome": {
+                    "type": "string",
+                    "default": "hg38",
+                    "description": "vast-tools species/assembly key passed as -sp (e.g. hg38, hg19, mm10, mm9, dre, bta, gga)."
+                },
+                "vastdb_cache_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Path to a local VASTDB directory. Takes priority over --vastdb_url."
+                },
+                "vastdb_url": {
+                    "type": "string",
+                    "pattern": "^(https?|ftp)://\\S+$",
+                    "description": "URL to a VASTDB tarball, downloaded if no local --vastdb is given."
+                }
+            }
+        },
+        "read_qc_options": {
+            "title": "Read QC",
+            "type": "object",
+            "properties": {
+                "skip_qc":       { "type": "boolean", "default": false, "description": "Skip FastQC on raw reads." },
+                "skip_trimming": { "type": "boolean", "default": false, "description": "Skip Trim Galore! and align the raw reads." }
+            }
+        },
+        "sample_merging_options": {
+            "title": "Sample merging",
+            "type": "object",
+            "properties": {
+                "merge_samples": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Pool samples that share a samplesheet 'merge_group' (e.g. lanes or technical replicates) with 'vast-tools merge' before combine. Samples without a merge_group are kept as they are."
+                },
+                "quantify_expression": {
+                    "type": "boolean",
+                    "default": false,
+                    "fa_icon": "fas fa-chart-bar",
+                    "description": "Also quantify gene expression (cRPKM) with 'vast-tools align --expr'.",
+                    "help_text": "cRPKM files are merged by 'vast-tools merge --expr' when --merge_samples is set, and 'vast-tools combine' writes cRPKM-<genome>-<N>.tab to combine/. Requires a VASTDB with EXPRESSION/ effective-length files."
+                }
+            }
+        },
+        "differential_splicing_options": {
+            "title": "Comparisons (vast-tools compare / diff)",
+            "type": "object",
+            "properties": {
+                "contrasts": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_contrasts.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "CSV with columns contrast, control, comparison_name. 'contrast' (group B) and 'control' (group A) are samplesheet 'condition' values.",
+                    "help_text": "One vast-tools compare and one vast-tools diff run per row; results are published to compare/<comparison_name>/ and diff/<comparison_name>/. dPSI = contrast - control. If omitted, compare and diff are skipped."
+                }
+            }
+        },
+        "tool_arguments": {
+            "title": "Extra tool arguments",
+            "type": "object",
+            "properties": {
+                "fastqc_args":     { "type": "string", "default": "", "description": "Extra arguments for FastQC." },
+                "trimgalore_args": { "type": "string", "default": "", "description": "Extra arguments for Trim Galore! (e.g. '--quality 20 --length 50')." },
+                "align_args":      { "type": "string", "default": "", "description": "Extra arguments for 'vast-tools align' (e.g. '--IR_version 2'). Use --quantify_expression rather than '--expr' here." },
+                "merge_args":      { "type": "string", "default": "", "description": "Extra arguments for 'vast-tools merge' (e.g. '--IR_version 1' to match align)." },
+                "combine_args":    { "type": "string", "default": "", "description": "Extra arguments for 'vast-tools combine' (e.g. '--IR_version 2')." },
+                "compare_args":    { "type": "string", "default": "", "description": "Extra arguments for 'vast-tools compare' (e.g. '--min_dPSI 15 --min_range 5 --GO --plot_PSI')." },
+                "diff_args":       { "type": "string", "default": "", "description": "Extra arguments for 'vast-tools diff' (e.g. '--minReads 10 --prob 0.95 --minDiff 0.1')." },
+                "multiqc_args":    { "type": "string", "default": "", "description": "Extra arguments for MultiQC." }
+            }
+        }
+    },
+    "allOf": [
+        { "$ref": "#/$defs/input_output_options" },
+        { "$ref": "#/$defs/reference_options" },
+        { "$ref": "#/$defs/read_qc_options" },
+        { "$ref": "#/$defs/sample_merging_options" },
+        { "$ref": "#/$defs/differential_splicing_options" },
+        { "$ref": "#/$defs/tool_arguments" }
+    ]
+}

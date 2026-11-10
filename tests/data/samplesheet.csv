@@ -1,0 +1,9 @@
+sample,fastq_1,fastq_2,condition,merge_group
+ctrl_rep1_L1,tests/data/reads/ctrl_rep1_L1_R1.fastq.gz,tests/data/reads/ctrl_rep1_L1_R2.fastq.gz,control,ctrl_rep1
+ctrl_rep1_L2,tests/data/reads/ctrl_rep1_L2_R1.fastq.gz,tests/data/reads/ctrl_rep1_L2_R2.fastq.gz,control,ctrl_rep1
+ctrl_rep2,tests/data/reads/ctrl_rep2_R1.fastq.gz,tests/data/reads/ctrl_rep2_R2.fastq.gz,control,
+treat_rep1_L1,tests/data/reads/treat_rep1_L1_R1.fastq.gz,tests/data/reads/treat_rep1_L1_R2.fastq.gz,treated,treat_rep1
+treat_rep1_L2,tests/data/reads/treat_rep1_L2_R1.fastq.gz,tests/data/reads/treat_rep1_L2_R2.fastq.gz,treated,treat_rep1
+treat_rep2,tests/data/reads/treat_rep2_R1.fastq.gz,tests/data/reads/treat_rep2_R2.fastq.gz,treated,
+kd_rep1,tests/data/reads/kd_rep1_R1.fastq.gz,tests/data/reads/kd_rep1_R2.fastq.gz,knockdown,
+kd_rep2,tests/data/reads/kd_rep2_R1.fastq.gz,tests/data/reads/kd_rep2_R2.fastq.gz,knockdown,

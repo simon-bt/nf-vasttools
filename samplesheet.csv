@@ -1,0 +1,16 @@
+sample,fastq_1,fastq_2,condition,merge_group
+CONTROL_REP1_1,data/CONTROL_REP1_1_R1.fastq.gz,data/CONTROL_REP1_1_R2.fastq.gz,control,CONTROL_REP1
+CONTROL_REP1_2,data/CONTROL_REP1_2_R1.fastq.gz,data/CONTROL_REP1_2_R2.fastq.gz,control,CONTROL_REP1
+CONTROL_REP2_3,data/CONTROL_REP1_3_R1.fastq.gz,data/CONTROL_REP1_3_R2.fastq.gz,control,CONTROL_REP1
+CONTROL_REP2_1,data/CONTROL_REP2_1_R1.fastq.gz,data/CONTROL_REP2_1_R2.fastq.gz,control,CONTROL_REP2
+CONTROL_REP2_2,data/CONTROL_REP2_2_R1.fastq.gz,data/CONTROL_REP2_2_R2.fastq.gz,control,CONTROL_REP2
+CONTROL_REP2_3,data/CONTROL_REP2_3_R1.fastq.gz,data/CONTROL_REP2_3_R2.fastq.gz,control,CONTROL_REP2
+CONTROL_REP3_1,data/CONTROL_REP3_1_R1.fastq.gz,data/CONTROL_REP3_1_R2.fastq.gz,control,CONTROL_REP3
+CONTROL_REP3_2,data/CONTROL_REP3_2_R1.fastq.gz,data/CONTROL_REP3_2_R2.fastq.gz,control,CONTROL_REP3
+CONTROL_REP3_3,data/CONTROL_REP3_3_R1.fastq.gz,data/CONTROL_REP3_3_R2.fastq.gz,control,CONTROL_REP3
+CONDITION_A_REP1,data/CONDITION_A_REP1_R1.fastq.gz,data/CONDITION_A_REP1_R2.fastq.gz,conditionA,
+CONDITION_A_REP2,data/CONDITION_A_REP2_R1.fastq.gz,data/CONDITION_A_REP2_R2.fastq.gz,conditionA,
+CONDITION_A_REP3,data/CONDITION_A_REP3_R1.fastq.gz,data/CONDITION_A_REP3_R2.fastq.gz,conditionA,
+CONDITION_B_REP1,data/CONDITION_B_REP1_R1.fastq.gz,data/CONDITION_B_REP1_R2.fastq.gz,conditionB,
+CONDITION_B_REP2,data/CONDITION_B_REP2_R1.fastq.gz,data/CONDITION_B_REP2_R2.fastq.gz,conditionB,
+CONDITION_B_REP3,data/CONDITION_B_REP3_R1.fastq.gz,data/CONDITION_B_REP3_R2.fastq.gz,conditionB,
