@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vasttools-nf samplesheet",
+  "description": "Schema for each row of the input samplesheet.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "sample": {
+        "type": "string",
+        "pattern": "^[^\\s.]+$",
+        "meta": ["id"],
+        "errorMessage": "Sample name must be provided and cannot contain spaces or dots (vast-tools uses the text before the first '.' as the sample name)."
+      },
+      "fastq_1": {
+        "type": "string",
+        "format": "file-path",
+        "exists": true,
+        "pattern": "^\\S+\\.f(ast)?q\\.gz$",
+        "errorMessage": "fastq_1 must be a gzipped FASTQ file (.fastq.gz or .fq.gz)."
+      },
+      "fastq_2": {
+        "type": "string",
+        "format": "file-path",
+        "exists": true,
+        "pattern": "^\\S+\\.f(ast)?q\\.gz$",
+        "errorMessage": "fastq_2, if present, must be a gzipped FASTQ file (.fastq.gz or .fq.gz)."
+      },
+      "condition": {
+        "type": "string",
+        "pattern": "^\\S+$",
+        "meta": ["condition"],
+        "errorMessage": "Condition label must be provided (used for differential splicing grouping)."
+      },
+      "merge_group": {
+        "type": "string",
+        "pattern": "^[^\\s.]+$",
+        "meta": ["merge_group"],
+        "errorMessage": "merge_group, if present, cannot contain spaces or dots. Samples sharing a merge_group are pooled with 'vast-tools merge' when --merge_samples is set."
+      }
+    },
+    "required": ["sample", "fastq_1", "condition"]
+  }
+}

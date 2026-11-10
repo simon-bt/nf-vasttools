@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vasttools-nf contrasts",
+  "description": "One row per comparison. 'contrast' and 'control' are values of the samplesheet 'condition' column.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "contrast": {
+        "type": "string",
+        "pattern": "^\\S+$",
+        "errorMessage": "contrast must be a samplesheet 'condition' value without spaces (group B in vast-tools compare/diff)."
+      },
+      "control": {
+        "type": "string",
+        "pattern": "^\\S+$",
+        "errorMessage": "control must be a samplesheet 'condition' value without spaces (group A in vast-tools compare/diff)."
+      },
+      "comparison_name": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.-]+$",
+        "errorMessage": "comparison_name is used as the output subdirectory name: letters, digits, '_', '.' and '-' only."
+      }
+    },
+    "required": ["contrast", "control", "comparison_name"]
+  },
+  "uniqueEntries": ["comparison_name"]
+}
