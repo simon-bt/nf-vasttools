@@ -28,6 +28,7 @@ params {
     // Read QC
     skip_qc: Boolean = false        // skip FastQC entirely
     skip_trimming: Boolean = false  // skip Trim Galore! (align raw reads)
+    save_trimmed: Boolean = false   // publish Trim Galore! trimmed FASTQs to <outdir>/trimgalore/fastq
 
     // Sample merging
     merge_samples: Boolean = true   // pool samples by samplesheet 'merge_group' with vast-tools merge
@@ -144,8 +145,10 @@ workflow {
         .collectFile(name: 'software_versions.yml', sort: true, newLine: true)
 
     publish:
+    reference       = PREPARE_VASTDB.out.downloaded
     fastqc          = READ_QC.out.fastqc
     trimgalore      = READ_QC.out.trim_log
+    trimmed_reads   = params.save_trimmed ? READ_QC.out.trimmed_reads : channel.empty()
     vast_align      = ALIGN_READS.out.to_combine
     vast_merge      = MERGE_SAMPLES.out.merged
     inclusion_table = QUANTIFY_SPLICING.out.inclusion_table
@@ -159,11 +162,17 @@ workflow {
 // Published layout under outputDir (= --outdir). Files keep their path relative
 // to the task directory, e.g. align/<sample>/to_combine/*, compare/<comparison>/*.
 output {
+    reference {
+        path 'reference'   // -> reference/VASTDB/<species>/ ; reuse with --vastdb <outdir>/reference/VASTDB
+    }
     fastqc {
         path 'fastqc'
     }
     trimgalore {
         path 'trimgalore'
+    }
+    trimmed_reads {
+        path 'trimgalore/fastq'
     }
     vast_align {
         path 'align'

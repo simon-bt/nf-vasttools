@@ -11,6 +11,7 @@ workflow READ_QC {
     ch_fastqc     = channel.empty()
     ch_fastqc_zip = channel.empty()
     ch_trim_log   = channel.empty()
+    ch_trimmed    = channel.empty()
 
     // --- FastQC on the raw reads ---
     if (!skip_qc) {
@@ -23,6 +24,7 @@ workflow READ_QC {
     if (!skip_trimming) {
         TRIMGALORE(ch_reads)
         ch_qc_reads = TRIMGALORE.out.reads
+        ch_trimmed  = TRIMGALORE.out.reads
         ch_trim_log = TRIMGALORE.out.log
     }
     else {
@@ -36,7 +38,8 @@ workflow READ_QC {
         .flatMap { _meta, f -> (f instanceof List) ? f : [f] }
 
     emit:
-    reads         = ch_qc_reads       // [ meta, reads ]
+    reads         = ch_qc_reads       // [ meta, reads ] (trimmed, or raw if skip_trimming)
+    trimmed_reads = ch_trimmed        // [ meta, trimmed reads ] (empty if skip_trimming)
     fastqc        = ch_fastqc         // [ meta, html(s), zip(s) ]
     trim_log      = ch_trim_log       // [ meta, trimming report(s) ]
     multiqc_files = ch_multiqc_files  // report files for MultiQC

@@ -79,6 +79,11 @@
                     "type": "boolean",
                     "default": false,
                     "description": "Skip Trim Galore! and align the raw reads."
+                },
+                "save_trimmed": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Publish Trim Galore! trimmed FASTQ files to <outdir>/trimgalore/fastq. Has no effect with --skip_trimming."
                 }
             }
         },
