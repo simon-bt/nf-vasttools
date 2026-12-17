@@ -122,6 +122,25 @@
                 }
             }
         },
+        "batch_processing_options": {
+            "title": "Batch processing",
+            "type": "object",
+            "description": "Split a large cohort into two stages: align in batches, then combine/compare once.",
+            "properties": {
+                "align_only": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Stage 1: stop after 'vast-tools align' (skip merge, combine, compare and diff).",
+                    "help_text": "Run once per samplesheet batch, all into the same --outdir, so every sample's results land in <outdir>/align/<sample>/. Mutually exclusive with --aligned_dir."
+                },
+                "aligned_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Stage 2: directory with published align/<sample>/ results to reuse instead of running read QC and alignment (e.g. <outdir>/align).",
+                    "help_text": "Use the full samplesheet (all batches); sample names must match the stage 1 runs. Each sample needs <aligned_dir>/<sample>/to_combine/* (and expr_out/*.cRPKM with --quantify_expression). Pass --vastdb <outdir>/reference/VASTDB to avoid re-downloading the reference. Mutually exclusive with --align_only."
+                }
+            }
+        },
         "tool_arguments": {
             "title": "Extra tool arguments",
             "type": "object",
@@ -184,6 +203,9 @@
         },
         {
             "$ref": "#/$defs/differential_splicing_options"
+        },
+        {
+            "$ref": "#/$defs/batch_processing_options"
         },
         {
             "$ref": "#/$defs/tool_arguments"
